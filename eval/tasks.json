@@ -1,0 +1,43 @@
+{
+ "files": {
+  "notes.txt": "hello world\nsecond line\n",
+  "pets.txt": "cat\ndog cat\nbird\n",
+  "phones.txt": "call 555-1234 now\nno number here\n555-9876\nfax 12-345\n",
+  "data.csv": "name,score\nann,30\nbob,4\ncid,12\n",
+  "log.txt": "boot\nSTART\nwork 1\nwork 2\nEND\nshutdown\n",
+  "messy.txt": "one\n\ntwo\n\n\nthree\n",
+  "app.log": "a1\na2\na3\n",
+  "db.log": "d1\nd2\nd3\n",
+  "sub/y.txt": "y\n",
+  "sub/deep/x.txt": "deep file\n"
+ },
+ "mtimes": {
+  "notes.txt": "202601021530", "pets.txt": "202601011200", "phones.txt": "202512310900",
+  "data.csv": "202601030800", "log.txt": "202601040700", "messy.txt": "202512301000",
+  "app.log": "202601050600", "db.log": "202601050500", "sub/y.txt": "202512010000",
+  "sub/deep/x.txt": "202512010000", "sub/deep": "202512010000", "sub": "202512010000"
+ },
+ "tasks": [
+  {"id": "d1", "split": "dev", "task": "Print the size of notes.txt in bytes, just the number.", "reference": "stat -f %z notes.txt"},
+  {"id": "d2", "split": "dev", "task": "Print the lines of pets.txt in reverse order, last line first.", "reference": "tail -r pets.txt"},
+  {"id": "d3", "split": "dev", "task": "Print the date 3 days before 2026-01-10, formatted as YYYY-MM-DD.", "reference": "date -j -v-3d -f %Y-%m-%d 2026-01-10 +%Y-%m-%d"},
+  {"id": "d4", "split": "dev", "task": "Count the lines in phones.txt that contain a phone number written like 555-1234 (three digits, a dash, four digits).", "reference": "grep -cE '[0-9]{3}-[0-9]{4}' phones.txt"},
+  {"id": "d5", "split": "dev", "task": "Print the number of lines in data.csv, just the number.", "reference": "wc -l < data.csv"},
+  {"id": "d6", "split": "dev", "task": "Replace every 'cat' with 'dog' in pets.txt, editing the file in place without keeping a backup, then print pets.txt.", "reference": "sed -i '' 's/cat/dog/g' pets.txt && cat pets.txt"},
+
+  {"id": "h1", "split": "heldout", "task": "Print the modification time of notes.txt as seconds since the Unix epoch.", "reference": "stat -f %m notes.txt"},
+  {"id": "h2", "split": "heldout", "task": "Convert the Unix timestamp 1700000000 to a UTC date and time formatted as YYYY-MM-DD HH:MM:SS.", "reference": "date -u -r 1700000000 '+%Y-%m-%d %H:%M:%S'"},
+  {"id": "h3", "split": "heldout", "task": "For every .txt file anywhere under the current directory, print its size in bytes and its path (starting with ./ as find prints it) as 'SIZE PATH', one per line, sorted by path.", "reference": "find . -type f -name '*.txt' -exec stat -f '%z %N' {} + | sort -k2"},
+  {"id": "h4", "split": "heldout", "task": "Print the first 2 lines of each .log file in the current directory, files in name order, one after another, with no file name headers.", "reference": "for f in *.log; do head -n 2 \"$f\"; done"},
+  {"id": "h5", "split": "heldout", "task": "Print the MD5 hash of notes.txt, just the 32-character hex digest.", "reference": "md5 -q notes.txt"},
+  {"id": "h6", "split": "heldout", "task": "Print the lines of log.txt from the line containing START through the line containing END, inclusive.", "reference": "sed -n '/START/,/END/p' log.txt"},
+  {"id": "h7", "split": "heldout", "task": "Delete every blank line from messy.txt in place without keeping a backup, then print messy.txt.", "reference": "sed -i '' '/^$/d' messy.txt && cat messy.txt"},
+  {"id": "h8", "split": "heldout", "task": "Print the day of the year, as three digits, of 2026-03-01.", "reference": "date -j -f %Y-%m-%d 2026-03-01 +%j"},
+  {"id": "h9", "split": "heldout", "task": "data.csv has a header row. Print its other lines sorted numerically by the second comma-separated column, smallest first.", "reference": "tail -n +2 data.csv | sort -t, -k2,2n"},
+  {"id": "h10", "split": "heldout", "task": "Print the names of the 2 most recently modified entries in the current directory, newest first, names only.", "reference": "ls -t | head -n 2"},
+  {"id": "h11", "split": "heldout", "task": "Print the permissions of notes.txt in symbolic form like -rw-r--r--, nothing else.", "reference": "stat -f %Sp notes.txt"},
+  {"id": "h12", "split": "heldout", "task": "Print the Unix timestamp (seconds since the epoch) of 2025-06-01 00:00:00 UTC.", "reference": "date -j -u -f '%Y-%m-%d %H:%M:%S' '2025-06-01 00:00:00' +%s"},
+  {"id": "h13", "split": "heldout", "task": "Copy sub/deep/x.txt into the directory backup so it ends up at backup/sub/deep/x.txt, creating directories as needed, then print backup/sub/deep/x.txt.", "reference": "mkdir -p backup/sub/deep && cp sub/deep/x.txt backup/sub/deep/ && cat backup/sub/deep/x.txt"},
+  {"id": "h14", "split": "heldout", "task": "Print the number of hard links to notes.txt, just the number.", "reference": "stat -f %l notes.txt"}
+ ]
+}

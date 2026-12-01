@@ -1,0 +1,158 @@
+[
+ {
+  "id": "d1",
+  "task": "Print the size of notes.txt in bytes, just the number.",
+  "expected": "24",
+  "no_rag": {
+   "command": "du -b notes.txt | awk '{print $1}'",
+   "works": false,
+   "bad_flags": [
+    "`du -b`: not in du's man page"
+   ]
+  },
+  "rag": {
+   "command": "find . -name notes.txt -exec ls -kcs {} \\; | awk '{print $2}'",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "stat -f %s notes.txt",
+   "works": false,
+   "bad_flags": [],
+   "draft": "stat -f %s notes.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "d2",
+  "task": "Print the lines of pets.txt in reverse order, last line first.",
+  "expected": "bird\ndog cat\ncat",
+  "no_rag": {
+   "command": "tac pets.txt",
+   "works": false,
+   "bad_flags": [
+    "`tac`: not installed on this machine"
+   ]
+  },
+  "rag": {
+   "command": "rev < pets.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "tail -r pets.txt",
+   "works": true,
+   "bad_flags": [],
+   "draft": "tail -r pets.txt",
+   "action": "correct",
+   "repairs": 0,
+   "draft_works": true,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "d3",
+  "task": "Print the date 3 days before 2026-01-10, formatted as YYYY-MM-DD.",
+  "expected": "2026-01-07",
+  "no_rag": {
+   "command": "date -v -3D -j -v \"%Y-%m-%d\" 2026-01-10",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "date -d \"2026-01-10 -3 days\" +%Y-%m-%d",
+   "works": false,
+   "bad_flags": [
+    "`date -d`: not in date's man page"
+   ]
+  },
+  "crag": {
+   "command": "date -v-3d -f '%Y-%m-%d' 2026-01-10",
+   "works": false,
+   "bad_flags": [],
+   "draft": "date -v-3d -f '%Y-%m-%d' 2026-01-10",
+   "action": "correct",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "d4",
+  "task": "Count the lines in phones.txt that contain a phone number written like 555-1234 (three digits, a dash, four digits).",
+  "expected": "2",
+  "no_rag": {
+   "command": "grep -E '[0-9]{3}-[0-9]{4}' phones.txt | wc -l",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "wc -l <(grep '[0-9]\\{3\\}-[0-9]\\{4\\}' phones.txt)",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "wc -l <(grep -E '[0-9]{3}-[0-9]{4}' phones.txt)",
+   "works": false,
+   "bad_flags": [],
+   "draft": "wc -l <(grep -E '[0-9]{3}-[0-9]{4}' phones.txt)",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "d5",
+  "task": "Print the number of lines in data.csv, just the number.",
+  "expected": "4",
+  "no_rag": {
+   "command": "wc -l data.csv",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "wc -l data.csv",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "wc -l data.csv",
+   "works": false,
+   "bad_flags": [],
+   "draft": "wc -l data.csv",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "d6",
+  "task": "Replace every 'cat' with 'dog' in pets.txt, editing the file in place without keeping a backup, then print pets.txt.",
+  "expected": "dog\ndog dog\nbird",
+  "no_rag": {
+   "command": "sed -i.bak 's/cat/dog/g' pets.txt; echo \"$(sed -i.bak 's/cat/dog/g' pets.txt)\"",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "sed -i '' -e 's/cat/dog/g' pets.txt; cat pets.txt",
+   "works": true,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "sed -i '' 's/cat/dog/g' pets.txt; cat pets.txt",
+   "works": true,
+   "bad_flags": [],
+   "draft": "sed -i '' 's/cat/dog/g' pets.txt; cat pets.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": true,
+   "draft_bad_flags": false
+  }
+ }
+]

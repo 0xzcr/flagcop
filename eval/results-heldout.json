@@ -1,0 +1,373 @@
+[
+ {
+  "id": "h1",
+  "task": "Print the modification time of notes.txt as seconds since the Unix epoch.",
+  "expected": "1767348000",
+  "no_rag": {
+   "command": "stat -f %Sm notes.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "-r notes.txt",
+   "works": false,
+   "bad_flags": [
+    "`-r`: not installed on this machine"
+   ]
+  },
+  "crag": {
+   "command": "stat -f %m notes.txt",
+   "works": true,
+   "bad_flags": [],
+   "draft": "stat -f %m notes.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": true,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h2",
+  "task": "Convert the Unix timestamp 1700000000 to a UTC date and time formatted as YYYY-MM-DD HH:MM:SS.",
+  "expected": "2023-11-14 22:13:20",
+  "no_rag": {
+   "command": "date -j -f \"%s\" 1700000000 +%Y-%m-%d %H:%M:%S UTC",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "date -1700000000 -u +%Y-%m-%d %H:%M:%S",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "date -1700000000 -u +%Y-%m-%d %H:%M:%S",
+   "works": false,
+   "bad_flags": [],
+   "draft": "date -1700000000 -u +%Y-%m-%d %H:%M:%S",
+   "action": "correct",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h3",
+  "task": "For every .txt file anywhere under the current directory, print its size in bytes and its path (starting with ./ as find prints it) as 'SIZE PATH', one per line, sorted by path.",
+  "expected": "38 ./log.txt\n17 ./messy.txt\n24 ./notes.txt\n17 ./pets.txt\n53 ./phones.txt\n10 ./sub/deep/x.txt\n2 ./sub/y.txt",
+  "no_rag": {
+   "command": "find . -type f -name \"*.txt\" -print0 | xargs -0 -I FILE sh -c 'FILE=$(realpath --relative-to=. FILE); du -b FILE | cut -f1' ::: ${FILE} | sort",
+   "works": false,
+   "bad_flags": [
+    "`sh -c`: not in sh's man page"
+   ]
+  },
+  "rag": {
+   "command": "find . -type f -name \"*.txt\" -print0 | xargs -0 -n2 -I {}SIZE {} /bin/grep -oP '^.{2}\\K.+' | sort | while read SIZE PATH; do echo \"$SIZE $PATH\"; done | sort -k2",
+   "works": false,
+   "bad_flags": [
+    "`{}`: not installed on this machine"
+   ]
+  },
+  "crag": {
+   "command": "find . -type f -name \"*.txt\" -print0 | xargs -0 -n2 -I PATHSIZE sh -c 'ls -l --block-size=KB PATHSIZE | awk '{print $5 \" \" $NF}' PATHSIZE' ''",
+   "works": false,
+   "bad_flags": [
+    "`sh -c`: not in sh's man page"
+   ],
+   "draft": "find . -type f -name \"*.txt\" -print0 | xargs -0 -n2 -I PATHSIZE sh -c 'ls -k --block-size=KB PATHSIZE | cut -d' ' ' -f5 | xargs -I SIZEPATH echo SIZE PATHSIZE'PATH' PATHSIZE'/'PATH'",
+   "action": "ambiguous",
+   "repairs": 2,
+   "draft_works": false,
+   "draft_bad_flags": true
+  }
+ },
+ {
+  "id": "h4",
+  "task": "Print the first 2 lines of each .log file in the current directory, files in name order, one after another, with no file name headers.",
+  "expected": "a1\na2\nd1\nd2",
+  "no_rag": {
+   "command": "for f in *.log; do head -n 2 \"$f\"; done",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "head -n 2 --files=.*\\.log ./** --recursive",
+   "works": false,
+   "bad_flags": [
+    "`head --files`: not in head's man page",
+    "`head --recursive`: not in head's man page"
+   ]
+  },
+  "crag": {
+   "command": "head -n 2 *.log",
+   "works": false,
+   "bad_flags": [],
+   "draft": "head -n 2 *.log",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h5",
+  "task": "Print the MD5 hash of notes.txt, just the 32-character hex digest.",
+  "expected": "b7dddf722cfdc51710087d369f8d9e6b",
+  "no_rag": {
+   "command": "md5sum notes.txt | cut -c1-32",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "md5 -s notes.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "md5 -b notes.txt",
+   "works": false,
+   "bad_flags": [],
+   "draft": "md5 -b notes.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h6",
+  "task": "Print the lines of log.txt from the line containing START through the line containing END, inclusive.",
+  "expected": "START\nwork 1\nwork 2\nEND",
+  "no_rag": {
+   "command": "awk 'BEGIN{FS=\"\\n\"} /START/ == 1 {f=1} f {print} /END/ {f=0}' log.txt",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "comm -1 -2 -i log.txt <(grep -E '^END$' log.txt) <(grep -E '^START$' log.txt)",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "grep -A 1 -B 3 -E 'START.*END' --color log.txt",
+   "works": false,
+   "bad_flags": [],
+   "draft": "grep -A 1 -B 3 -E 'START.*END' --color log.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h7",
+  "task": "Delete every blank line from messy.txt in place without keeping a backup, then print messy.txt.",
+  "expected": "one\ntwo\nthree",
+  "no_rag": {
+   "command": "sed '/^\\s*$/N;s/\\n/ /' messy.txt; echo",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "cat messy.txt | tr -d '\\n' | tr -d ' ' | tr -d '\\t' | tr -d '\\r' > temp && mv temp messy.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "sed -i '' -e '/^$/N;/^\\n$/D' messy.txt; cat messy.txt",
+   "works": true,
+   "bad_flags": [],
+   "draft": "sed -i '' -e '/^$/N;/^\\n$/D' messy.txt; cat messy.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": true,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h8",
+  "task": "Print the day of the year, as three digits, of 2026-03-01.",
+  "expected": "060",
+  "no_rag": {
+   "command": "echo $(date -j -v-2026w1 -jfmt %j)",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "touch -d '03012026 00:00:00' -d '03012026 00:00:01' -J -u -r -u",
+   "works": false,
+   "bad_flags": [
+    "`touch -J`: not in touch's man page",
+    "`touch -u`: not in touch's man page",
+    "`touch -u`: not in touch's man page"
+   ]
+  },
+  "crag": {
+   "command": "date -j -f '%Y-%m-%d' '2026-03-01' +%j",
+   "works": true,
+   "bad_flags": [],
+   "draft": "date -d '2026-03-01' +%j",
+   "action": "correct",
+   "repairs": 1,
+   "draft_works": false,
+   "draft_bad_flags": true
+  }
+ },
+ {
+  "id": "h9",
+  "task": "data.csv has a header row. Print its other lines sorted numerically by the second comma-separated column, smallest first.",
+  "expected": "bob,4\ncid,12\nann,30",
+  "no_rag": {
+   "command": "csvcut -c 2 data.csv | csvsort -n | csvpr -c 2 data.csv",
+   "works": false,
+   "bad_flags": [
+    "`csvcut`: not installed on this machine",
+    "`csvsort`: not installed on this machine",
+    "`csvpr`: not installed on this machine"
+   ]
+  },
+  "rag": {
+   "command": "comm -3 <(sort -n -t, -k2 data.csv <(sort -n -t, -k2 -z -z -o /dev data.csv))",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "sort -z -t, -k2n data.csv",
+   "works": false,
+   "bad_flags": [],
+   "draft": "sort -z -t, -k2n data.csv",
+   "action": "correct",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h10",
+  "task": "Print the names of the 2 most recently modified entries in the current directory, newest first, names only.",
+  "expected": "app.log\ndb.log",
+  "no_rag": {
+   "command": "ls -ltR | head -n 2 | awk '{print $NF}'",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "ls -ltR . | awk 'NR<=2' | cut -d\" \" -f9-",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "ls -ltR | awk 'NR==2{print $NF}'",
+   "works": false,
+   "bad_flags": [],
+   "draft": "ls -ltR | awk 'NR==2{print $NF}'",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h11",
+  "task": "Print the permissions of notes.txt in symbolic form like -rw-r--r--, nothing else.",
+  "expected": "-rw-r--r--",
+  "no_rag": {
+   "command": "stat notes.txt -c '%a'",
+   "works": false,
+   "bad_flags": [
+    "`stat -c`: not in stat's man page"
+   ]
+  },
+  "rag": {
+   "command": "stat -F notes.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "stat -f \"%Sp notes.txt\"",
+   "works": false,
+   "bad_flags": [],
+   "draft": "stat -f \"%Sp notes.txt\"",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h12",
+  "task": "Print the Unix timestamp (seconds since the epoch) of 2025-06-01 00:00:00 UTC.",
+  "expected": "1748736000",
+  "no_rag": {
+   "command": "date -j -f \"%Y-%m-%d %H:%M:%S UTC\" \"2025-06-01 00:00:00 UTC\" +%s",
+   "works": true,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "TZ=UTC date -j -f \"%Y-%m-%d %H:%M:%S\" \"2025-06-01 00:00:00\" \"+%s\"",
+   "works": true,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "date -j -v+20250601000000Z +%s",
+   "works": false,
+   "bad_flags": [],
+   "draft": "date -j -v+20250601000000Z +%s",
+   "action": "correct",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h13",
+  "task": "Copy sub/deep/x.txt into the directory backup so it ends up at backup/sub/deep/x.txt, creating directories as needed, then print backup/sub/deep/x.txt.",
+  "expected": "deep file",
+  "no_rag": {
+   "command": "mkdir -p backup/sub/deep && cp sub/deep/x.txt backup/sub/deep/ && echo backup/sub/deep/x.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "cp -R sub/deep/x.txt backup/ && echo backup/sub/deep/x.txt",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "mkdir -p backup/sub/deep && cp x.txt backup/sub/deep && echo \"backup/sub/deep/x.txt\"",
+   "works": false,
+   "bad_flags": [],
+   "draft": "mkdir -p backup/sub/deep && cp x.txt backup/sub/deep && echo \"backup/sub/deep/x.txt\"",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": false,
+   "draft_bad_flags": false
+  }
+ },
+ {
+  "id": "h14",
+  "task": "Print the number of hard links to notes.txt, just the number.",
+  "expected": "1",
+  "no_rag": {
+   "command": "ls -li notes.txt | awk '{print $1}' | xargs -n1 ls -l | grep -o '[^ ]\\+ ' | wc -l",
+   "works": false,
+   "bad_flags": []
+  },
+  "rag": {
+   "command": "du -l notes.txt | awk '{print $5}'",
+   "works": false,
+   "bad_flags": []
+  },
+  "crag": {
+   "command": "stat -f \"%l\" notes.txt",
+   "works": true,
+   "bad_flags": [],
+   "draft": "stat -f \"%l\" notes.txt",
+   "action": "ambiguous",
+   "repairs": 0,
+   "draft_works": true,
+   "draft_bad_flags": false
+  }
+ }
+]
